@@ -34,10 +34,11 @@
   let chunks = [];
   let spans = [];
   let spanPointer = 0;
-  let activeUtterances = [];
   let isPlaying = false;
   let isPaused = false;
   let pauseOffset = 0;
+  let playbackToken = 0;
+  let keepAliveTimer = null;
 
   function setStatus(text) {
     statusEl.textContent = text;
@@ -202,16 +203,92 @@
 
   // ---------- Playback ----------
 
+  function stopKeepAlive() {
+    if (keepAliveTimer) {
+      clearInterval(keepAliveTimer);
+      keepAliveTimer = null;
+    }
+  }
+
+  // Chrome has a long-standing bug where speech synthesis silently stops
+  // dead after ~15s of continuous speaking unless nudged. A quick
+  // pause()+resume() round-trip is the standard workaround; harmless on
+  // browsers that don't have the bug.
+  function startKeepAlive() {
+    stopKeepAlive();
+    keepAliveTimer = setInterval(() => {
+      if (synth.speaking && !synth.paused) {
+        synth.pause();
+        synth.resume();
+      }
+    }, 10000);
+  }
+
   function resetPlaybackUI() {
     isPlaying = false;
     isPaused = false;
     pauseOffset = 0;
+    playbackToken++;
+    stopKeepAlive();
     playBtn.disabled = false;
     playBtn.textContent = "▶ Play";
     pauseBtn.disabled = true;
     pauseBtn.textContent = "⏸ Pause";
     stopBtn.disabled = true;
     textDisplay.setAttribute("contenteditable", "true");
+  }
+
+  // Speaks one chunk at a time, only queuing the next utterance once the
+  // current one finishes. Queuing every chunk upfront (the previous
+  // approach) breaks down on long articles: browsers — Chrome especially —
+  // can silently stall, skip, or stop entirely once dozens of
+  // SpeechSynthesisUtterance objects are queued at once.
+  function speakChunkAt(index, token) {
+    if (token !== playbackToken) return; // a newer playback session superseded this one
+
+    if (index >= chunks.length) {
+      clearHighlight();
+      setStatus("Finished reading.");
+      resetPlaybackUI();
+      return;
+    }
+
+    const chunk = chunks[index];
+    const voice = getSelectedVoice();
+    const utterance = new SpeechSynthesisUtterance(chunk.text);
+    if (voice) {
+      utterance.voice = voice;
+      // Some browsers (notably Safari/iOS) fall back to a default voice
+      // if `lang` doesn't match the chosen voice's language.
+      utterance.lang = voice.lang;
+    }
+    utterance.rate = parseFloat(rateRange.value);
+    utterance.pitch = parseFloat(pitchRange.value);
+    utterance.volume = parseFloat(volumeRange.value);
+
+    utterance.onboundary = (event) => {
+      if (token !== playbackToken) return;
+      if (event.name && event.name !== "word") return;
+      highlightAt(chunk.startOffset + event.charIndex);
+    };
+
+    utterance.onstart = () => {
+      if (token !== playbackToken) return;
+      setStatus(`Reading… (${index + 1}/${chunks.length})`);
+    };
+
+    utterance.onerror = (e) => {
+      if (token !== playbackToken) return;
+      if (e.error === "interrupted" || e.error === "canceled") return;
+      setStatus(`Speech error: ${e.error}`);
+      resetPlaybackUI();
+    };
+
+    utterance.onend = () => {
+      speakChunkAt(index + 1, token);
+    };
+
+    synth.speak(utterance);
   }
 
   // fromOffset resumes playback from a character offset into the full text
@@ -228,6 +305,7 @@
     }
 
     synth.cancel();
+    const token = ++playbackToken;
 
     if (fromOffset > 0) {
       spanPointer = spans.findIndex((s) => s.start >= fromOffset);
@@ -240,51 +318,6 @@
       text: c.text,
       startOffset: c.startOffset + fromOffset,
     }));
-    activeUtterances = [];
-
-    const voice = getSelectedVoice();
-    const rate = parseFloat(rateRange.value);
-    const pitch = parseFloat(pitchRange.value);
-    const volume = parseFloat(volumeRange.value);
-
-    chunks.forEach((chunk, i) => {
-      const utterance = new SpeechSynthesisUtterance(chunk.text);
-      if (voice) {
-        utterance.voice = voice;
-        // Some browsers (notably Safari/iOS) fall back to a default voice
-        // if `lang` doesn't match the chosen voice's language.
-        utterance.lang = voice.lang;
-      }
-      utterance.rate = rate;
-      utterance.pitch = pitch;
-      utterance.volume = volume;
-
-      utterance.onboundary = (event) => {
-        if (event.name && event.name !== "word") return;
-        highlightAt(chunk.startOffset + event.charIndex);
-      };
-
-      utterance.onstart = () => {
-        setStatus(`Reading… (${i + 1}/${chunks.length})`);
-      };
-
-      utterance.onerror = (e) => {
-        if (e.error === "interrupted" || e.error === "canceled") return;
-        setStatus(`Speech error: ${e.error}`);
-        resetPlaybackUI();
-      };
-
-      if (i === chunks.length - 1) {
-        utterance.onend = () => {
-          clearHighlight();
-          setStatus("Finished reading.");
-          resetPlaybackUI();
-        };
-      }
-
-      activeUtterances.push(utterance);
-      synth.speak(utterance);
-    });
 
     isPlaying = true;
     playBtn.disabled = true;
@@ -292,6 +325,9 @@
     stopBtn.disabled = false;
     textDisplay.setAttribute("contenteditable", "false");
     setStatus("Reading…");
+    startKeepAlive();
+
+    speakChunkAt(0, token);
   }
 
   playBtn.addEventListener("click", () => {
@@ -309,6 +345,8 @@
     if (!isPlaying) return;
     // Remember the word currently being read so Play can resume from here.
     pauseOffset = spans[spanPointer] ? spans[spanPointer].start : 0;
+    playbackToken++; // invalidate any in-flight utterance callbacks
+    stopKeepAlive();
     synth.cancel();
     isPlaying = false;
     isPaused = true;
