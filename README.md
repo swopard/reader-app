@@ -1,13 +1,14 @@
 # Voice Reader
 
-A simple browser app for listening to pasted text. Paste or type an article, hit
-Play, and it's read aloud using your browser's built-in text-to-speech engine
-(the Web Speech API). Nothing is uploaded anywhere — everything runs locally
-in the browser.
+A simple browser app for listening to articles. Paste an article's text — or a
+link to it — hit Play, and it's read aloud using your browser's built-in
+text-to-speech engine (the Web Speech API).
 
 ## Features
 
 - Paste, type, or load a `.txt` file into the text box
+- Paste a link to an online article and only its main text is loaded —
+  navigation, ads, sidebars, captions, comments and footers are left out
 - Play / Pause / Stop controls
 - Voice, speed, pitch, and volume controls
 - Live word highlighting as it's read
@@ -30,6 +31,22 @@ You can also just open `index.html` directly in a browser, though some
 browsers restrict clipboard access (the "Paste from clipboard" button) on
 `file://` pages — pasting directly into the text box with Ctrl/Cmd+V always
 works.
+
+## Article links
+
+Browsers don't let one site read another site's pages directly, and this app
+has no server of its own, so a link is fetched through a public CORS proxy
+([allorigins](https://allorigins.win/), then
+[codetabs](https://codetabs.com/cors-proxy/cors-proxy.html) as a backup). The
+main text is then extracted in your browser with Mozilla's
+[Readability](https://github.com/mozilla/readability) (the engine behind
+Firefox Reader View, vendored in `vendor/`). If neither proxy works, or the
+page builds its article with JavaScript, it falls back to
+[Jina Reader](https://github.com/jina-ai/reader), which renders the page first.
+
+This means the **link** you fetch is sent to those services; text you paste
+directly never leaves your browser. Paywalled pages, and sites that block
+automated access, can't be fetched — copy and paste their text instead.
 
 ## Notes
 

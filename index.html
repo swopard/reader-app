@@ -18,11 +18,15 @@
     <header>
       <p class="kicker">Voice Synthesis Utility</p>
       <h1>Voice Reader<span class="tm">&trade;</span></h1>
-      <p class="spec">Offline &middot; Browser&#8209;Native &middot; No Upload</p>
+      <p class="spec">Text or Link &middot; Browser&#8209;Native &middot; No Account</p>
     </header>
 
     <main>
       <section class="input-section">
+        <form class="url-row" id="urlForm" novalidate>
+          <input type="url" id="urlInput" placeholder="Paste a link to an online article…" autocomplete="off" spellcheck="false" aria-label="Article link" />
+          <button type="submit" id="fetchBtn">[ Fetch article ]</button>
+        </form>
         <div class="toolbar">
           <label class="file-btn">
             [ Load .txt ]
@@ -32,7 +36,7 @@
           <button id="clearBtn" type="button" class="danger">[ Clear ]</button>
           <span class="word-count" id="wordCount">0 words</span>
         </div>
-        <div id="textDisplay" class="text-display" contenteditable="true" data-placeholder="Paste or type your article text here…"></div>
+        <div id="textDisplay" class="text-display" contenteditable="true" data-placeholder="Paste article text — or a link to it — here…"></div>
       </section>
 
       <section class="controls">
@@ -69,10 +73,11 @@
     </main>
 
     <footer>
-      <p class="spec">Runs locally via the Web Speech API &mdash; nothing is sent anywhere</p>
+      <p class="spec">Pasted text stays in your browser &mdash; article links are fetched through a public proxy</p>
     </footer>
   </div>
 
+  <script src="vendor/Readability.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

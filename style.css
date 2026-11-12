@@ -99,6 +99,38 @@ header h1 .tm {
   margin-bottom: 24px;
 }
 
+.url-row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.url-row input {
+  flex: 1 1 240px;
+  min-width: 0;
+  background: var(--bg-void);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+  border-radius: 0;
+  padding: 9px 12px;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+}
+
+.url-row input::placeholder {
+  color: var(--muted);
+}
+
+.url-row input:focus {
+  outline: none;
+  border-color: var(--accent-red);
+}
+
+.url-row input:disabled {
+  opacity: 0.5;
+}
+
 .toolbar {
   display: flex;
   align-items: center;

@@ -4,6 +4,9 @@
   const pasteBtn = document.getElementById("pasteBtn");
   const clearBtn = document.getElementById("clearBtn");
   const wordCountEl = document.getElementById("wordCount");
+  const urlForm = document.getElementById("urlForm");
+  const urlInput = document.getElementById("urlInput");
+  const fetchBtn = document.getElementById("fetchBtn");
 
   const playBtn = document.getElementById("playBtn");
   const pauseBtn = document.getElementById("pauseBtn");
@@ -424,10 +427,199 @@
     fileInput.value = "";
   });
 
+  // ---------- Article links ----------
+
+  const FETCH_TIMEOUT_MS = 20000;
+  const MIN_ARTICLE_CHARS = 200;
+  // Browsers won't let this page read other sites' pages directly (CORS) and
+  // the app has no server of its own, so pages are fetched through public
+  // proxies that add the needed headers, tried in order.
+  const HTML_PROXIES = [
+    (url) => `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`,
+    (url) => `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(url)}`,
+  ];
+  const BLOCK_SELECTOR = "h1,h2,h3,h4,h5,h6,p,li,blockquote,pre";
+  // Sign-up boxes, cookie notices and the like that Readability's own
+  // filters let through. Deliberately narrow ("subscriber"/"paywall" also
+  // mark real article sections on some sites), and the length cap keeps a
+  // whole article container from being dropped over a matching class name.
+  const CLUTTER_PATTERN = /newsletter|sign-?up|cookie|consent|promo/i;
+  const CLUTTER_MAX_CHARS = 600;
+
+  let articleRequest = 0;
+
+  function normalizeSpace(str) {
+    return str.replace(/\s+/g, " ").trim();
+  }
+
+  function looksLikeUrl(text) {
+    return /^https?:\/\/\S+$/i.test(text.trim());
+  }
+
+  function normalizeUrl(raw) {
+    let value = raw.trim();
+    if (!value || /\s/.test(value)) return null;
+    if (!/^https?:\/\//i.test(value)) value = `https://${value}`;
+    try {
+      const url = new URL(value);
+      const isWeb = url.protocol === "http:" || url.protocol === "https:";
+      return isWeb && url.hostname.includes(".") ? url.href : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  async function fetchText(resource) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
+    try {
+      const res = await fetch(resource, { signal: controller.signal });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return await res.text();
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  // Keeps only the innermost text blocks (so a <li> wrapping a <p> isn't read
+  // twice) and drops image captions, which aren't part of the article body.
+  function htmlToParagraphs(html) {
+    const doc = new DOMParser().parseFromString(html, "text/html");
+    const blocks = Array.from(doc.body.querySelectorAll(BLOCK_SELECTOR)).filter(
+      (el) => !el.querySelector(BLOCK_SELECTOR) && !el.closest("figure, figcaption")
+    );
+    const paragraphs = blocks.map((el) => normalizeSpace(el.textContent)).filter(Boolean);
+    if (paragraphs.length) return paragraphs;
+    const whole = normalizeSpace(doc.body.textContent);
+    return whole ? [whole] : [];
+  }
+
+  // Parsed with DOMParser, which never runs the page's scripts or loads its
+  // images; only plain text from the result ever reaches the live page.
+  function extractWithReadability(html, url) {
+    const doc = new DOMParser().parseFromString(html, "text/html");
+    const base = doc.createElement("base");
+    base.href = url;
+    doc.head.prepend(base);
+    doc.querySelectorAll("[class], [id]").forEach((el) => {
+      const names = `${el.getAttribute("class") || ""} ${el.id}`;
+      if (CLUTTER_PATTERN.test(names) && el.textContent.length < CLUTTER_MAX_CHARS) el.remove();
+    });
+    const article = new Readability(doc).parse();
+    if (!article || !article.content) return null;
+    return { title: normalizeSpace(article.title || ""), paragraphs: htmlToParagraphs(article.content) };
+  }
+
+  function markdownToParagraphs(md) {
+    return md
+      .replace(/!\[[^\]]*\]\([^)]*\)/g, "")
+      .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
+      .replace(/^\s{0,3}#{1,6}\s*/gm, "")
+      .replace(/^\s*([=\-*_]\s*){3,}$/gm, "")
+      .replace(/^\s*>\s?/gm, "")
+      .replace(/^\s*[-*+]\s+(.*)$/gm, "\n$1\n")
+      .replace(/(\*\*|__)(.+?)\1/g, "$2")
+      .replace(/\*(\S[^*]*?)\*/g, "$1")
+      .replace(/`([^`]*)`/g, "$1")
+      .split(/\n\s*\n/)
+      .map(normalizeSpace)
+      .filter(Boolean);
+  }
+
+  // Jina Reader renders the page in a real browser and extracts the article
+  // itself, so it also copes with sites that build their pages in JavaScript.
+  async function fetchViaJina(url) {
+    const md = await fetchText(`https://r.jina.ai/${url}`);
+    const title = (md.match(/^Title:\s*(.+)$/m) || [])[1] || "";
+    const marker = "Markdown Content:";
+    const at = md.indexOf(marker);
+    const content = at === -1 ? md : md.slice(at + marker.length);
+    return { title: normalizeSpace(title), paragraphs: markdownToParagraphs(content) };
+  }
+
+  function isSubstantial(article) {
+    return !!article && article.paragraphs.join(" ").length >= MIN_ARTICLE_CHARS;
+  }
+
+  async function extractArticle(url) {
+    for (const proxy of HTML_PROXIES) {
+      try {
+        const article = extractWithReadability(await fetchText(proxy(url)), url);
+        if (isSubstantial(article)) return article;
+      } catch (e) {
+        /* try the next source */
+      }
+    }
+    const article = await fetchViaJina(url);
+    if (isSubstantial(article)) return article;
+    throw new Error("No article text found");
+  }
+
+  function articleToText({ title, paragraphs }) {
+    const titleRepeated = paragraphs.length && paragraphs[0].toLowerCase() === title.toLowerCase();
+    return (title && !titleRepeated ? [title, ...paragraphs] : paragraphs).join("\n\n");
+  }
+
+  function setFetching(on) {
+    fetchBtn.disabled = on;
+    urlInput.disabled = on;
+    fetchBtn.textContent = on ? "[ Fetching… ]" : "[ Fetch article ]";
+  }
+
+  async function loadArticleFromUrl(rawUrl) {
+    const url = normalizeUrl(rawUrl);
+    if (!url) {
+      setStatus("That doesn't look like a valid link.");
+      return;
+    }
+    urlInput.value = url;
+    const request = ++articleRequest;
+    setFetching(true);
+    setStatus(`Fetching article from ${new URL(url).hostname}…`);
+
+    try {
+      const article = await extractArticle(url);
+      if (request !== articleRequest) return;
+      if (isPlaying || isPaused) {
+        synth.cancel();
+        resetPlaybackUI();
+      }
+      textDisplay.innerText = articleToText(article);
+      textDisplay.scrollTop = 0;
+      updateWordCount();
+      saveDraft();
+      setStatus(`Loaded ${article.title ? `"${article.title}"` : "the article"} — press Play to listen.`);
+    } catch (e) {
+      if (request !== articleRequest) return;
+      setStatus(
+        "Couldn't get the article from that link — some sites block automated access. Open it, copy the text and paste it here instead."
+      );
+    } finally {
+      if (request === articleRequest) setFetching(false);
+    }
+  }
+
+  urlForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    loadArticleFromUrl(urlInput.value);
+  });
+
+  function fetchIfPastedUrl(e) {
+    const pasted = (e.clipboardData && e.clipboardData.getData("text/plain")) || "";
+    if (!looksLikeUrl(pasted)) return;
+    e.preventDefault();
+    loadArticleFromUrl(pasted);
+  }
+
+  urlInput.addEventListener("paste", fetchIfPastedUrl);
+  textDisplay.addEventListener("paste", fetchIfPastedUrl);
+
   pasteBtn.addEventListener("click", async () => {
     try {
       const text = await navigator.clipboard.readText();
-      if (text) {
+      if (looksLikeUrl(text)) {
+        loadArticleFromUrl(text);
+      } else if (text) {
         textDisplay.innerText = text;
         updateWordCount();
         saveDraft();
@@ -439,6 +631,9 @@
   });
 
   clearBtn.addEventListener("click", () => {
+    articleRequest++;
+    setFetching(false);
+    urlInput.value = "";
     synth.cancel();
     resetPlaybackUI();
     textDisplay.innerText = "";
