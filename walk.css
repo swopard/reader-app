@@ -1,0 +1,170 @@
+/* Guided walk page. Builds on style.css; only what the walk adds lives here. */
+
+/* Buttons get display: inline-flex from style.css, which would otherwise
+   override the hidden attribute. */
+[hidden] {
+  display: none !important;
+}
+
+.back-link {
+  color: inherit;
+  text-decoration: none;
+  border-bottom: 1px solid var(--border-strong);
+}
+
+.back-link:hover {
+  color: var(--text);
+}
+
+.player audio {
+  display: block;
+  width: 100%;
+  margin-bottom: 18px;
+  color-scheme: dark;
+}
+
+.player .transport {
+  margin-bottom: 16px;
+}
+
+@media (max-width: 480px) {
+  /* Two short buttons fit side by side even on a phone. */
+  .player .transport {
+    flex-direction: row;
+  }
+}
+
+.player .resume {
+  width: 100%;
+  justify-content: center;
+  padding: 13px 14px;
+  margin-bottom: 16px;
+}
+
+.now {
+  margin: 0 0 4px;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 1.3rem;
+  color: var(--text);
+}
+
+.tips ul {
+  margin: 0;
+  padding-left: 18px;
+  font-family: var(--font-serif);
+  font-size: 1.02rem;
+  line-height: 1.6;
+}
+
+.tips li + li {
+  margin-top: 6px;
+}
+
+.panel-title {
+  margin: 0 0 14px;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* Section list: one row per section, the current one marked in red. */
+.sections {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.sections li + li {
+  border-top: 1px solid var(--border);
+}
+
+.sections button {
+  width: 100%;
+  justify-content: space-between;
+  border: 0;
+  padding: 11px 4px;
+  text-transform: none;
+  letter-spacing: 0.02em;
+  font-weight: 400;
+}
+
+.sections button:hover:not(:disabled) {
+  background: transparent;
+  color: var(--accent-bone);
+}
+
+.sections .time {
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+
+.sections .is-current button {
+  color: var(--accent-bone);
+  box-shadow: inset 3px 0 0 var(--accent-red);
+  padding-left: 12px;
+}
+
+/* The script, to read along. */
+.script {
+  margin-top: 8px;
+}
+
+.walk-section {
+  padding: 22px 0 10px;
+  border-top: 1px solid var(--border);
+  scroll-margin-top: 16px;
+}
+
+.walk-section h2 {
+  margin: 0 0 12px;
+}
+
+.walk-section h2 button {
+  border: 0;
+  padding: 0;
+  gap: 12px;
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  color: var(--muted);
+}
+
+.walk-section h2 button:hover:not(:disabled) {
+  background: transparent;
+  color: var(--text);
+}
+
+.walk-section p {
+  margin: 0 0 14px;
+  font-family: var(--font-serif);
+  font-size: 1.15rem;
+  line-height: 1.75;
+  color: var(--muted);
+  transition: color 0.3s ease;
+}
+
+.walk-section.is-current p {
+  color: var(--text);
+}
+
+.walk-section.is-current h2 button {
+  color: var(--accent-bone);
+}
+
+.walk-section strong {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  letter-spacing: 0.06em;
+}
+
+.mark {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent-red);
+  white-space: nowrap;
+}

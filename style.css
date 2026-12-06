@@ -91,6 +91,16 @@ header h1 .tm {
   color: var(--muted);
 }
 
+.header-link {
+  margin-top: 14px;
+}
+
+.header-link a {
+  color: var(--text);
+  text-decoration: none;
+  border-bottom: 1px solid var(--accent-red);
+}
+
 .input-section,
 .controls {
   background: var(--bg-panel);
