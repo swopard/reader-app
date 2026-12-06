@@ -41,7 +41,15 @@
   let isPaused = false;
   let pauseOffset = 0;
   let playbackToken = 0;
-  let keepAliveTimer = null;
+  // The chunk being spoken. Holding it here also keeps its utterance
+  // referenced: Chrome can garbage-collect an utterance nothing in JS points
+  // to while it's still speaking, and then its "end" event never fires.
+  let current = null;
+  let watchdogTimer = null;
+
+  const WATCHDOG_INTERVAL_MS = 1000;
+  const STALL_MS = 1500;
+  const MAX_START_RETRIES = 2;
 
   function setStatus(text) {
     statusEl.textContent = text;
@@ -206,33 +214,66 @@
 
   // ---------- Playback ----------
 
-  function stopKeepAlive() {
-    if (keepAliveTimer) {
-      clearInterval(keepAliveTimer);
-      keepAliveTimer = null;
+  function stopWatchdog() {
+    if (watchdogTimer) {
+      clearInterval(watchdogTimer);
+      watchdogTimer = null;
     }
   }
 
-  // Chrome has a long-standing bug where speech synthesis silently stops
-  // dead after ~15s of continuous speaking unless nudged. A quick
-  // pause()+resume() round-trip is the standard workaround; harmless on
-  // browsers that don't have the bug.
-  function startKeepAlive() {
-    stopKeepAlive();
-    keepAliveTimer = setInterval(() => {
-      if (synth.speaking && !synth.paused) {
-        synth.pause();
-        synth.resume();
-      }
-    }, 10000);
+  // Bumps the token before cancelling, so events the cancel triggers on the
+  // old utterance are ignored instead of advancing playback.
+  function stopSpeech() {
+    playbackToken++;
+    current = null;
+    stopWatchdog();
+    if (synth) synth.cancel();
+  }
+
+  // Chrome cuts some voices off after ~15s of continuous speech, so chunks
+  // shrink at slower speeds to keep each one well under that.
+  function chunkLengthForRate() {
+    const rate = parseFloat(rateRange.value) || 1;
+    return Math.max(80, Math.round(180 * Math.min(rate, 1)));
+  }
+
+  // Speech engines don't always report that a chunk finished: the "end"
+  // event can go missing, and an utterance spoken right after cancel() can
+  // be silently dropped. When the engine has gone quiet with no word of the
+  // chunk ending, move on (or retry a chunk that never started) instead of
+  // waiting forever.
+  function checkForStall() {
+    const state = current;
+    if (!isPlaying || !state || state.token !== playbackToken) return;
+    const now = Date.now();
+    if (synth.speaking || synth.pending) {
+      state.idleTicks = 0;
+      return;
+    }
+    if (now - state.lastActivity < STALL_MS) return;
+    state.idleTicks++;
+    if (state.idleTicks < 2) return;
+
+    if (state.started) {
+      state.finish();
+    } else if (state.retries < MAX_START_RETRIES) {
+      speakChunkAt(state.index, state.token, state.retries + 1);
+    } else {
+      setStatus("The speech engine stopped responding — try another voice, or reload the page.");
+      resetPlaybackUI();
+    }
+  }
+
+  function startWatchdog() {
+    stopWatchdog();
+    watchdogTimer = setInterval(checkForStall, WATCHDOG_INTERVAL_MS);
   }
 
   function resetPlaybackUI() {
     isPlaying = false;
     isPaused = false;
     pauseOffset = 0;
-    playbackToken++;
-    stopKeepAlive();
+    stopSpeech();
     playBtn.disabled = false;
     playBtn.textContent = "▶ Play";
     pauseBtn.disabled = true;
@@ -246,7 +287,7 @@
   // approach) breaks down on long articles: browsers — Chrome especially —
   // can silently stall, skip, or stop entirely once dozens of
   // SpeechSynthesisUtterance objects are queued at once.
-  function speakChunkAt(index, token) {
+  function speakChunkAt(index, token, retries = 0) {
     if (token !== playbackToken) return; // a newer playback session superseded this one
 
     if (index >= chunks.length) {
@@ -269,28 +310,52 @@
     utterance.pitch = parseFloat(pitchRange.value);
     utterance.volume = parseFloat(volumeRange.value);
 
+    const state = {
+      utterance,
+      index,
+      token,
+      retries,
+      started: false,
+      idleTicks: 0,
+      lastActivity: Date.now(),
+      // Only the chunk that is still current may advance, so a late "end"
+      // from a chunk the watchdog already moved past can't skip ahead.
+      finish() {
+        if (current !== state || token !== playbackToken) return;
+        speakChunkAt(index + 1, token);
+      },
+    };
+    const isCurrent = () => current === state && token === playbackToken;
+    const markActive = () => {
+      state.started = true;
+      state.lastActivity = Date.now();
+    };
+
     utterance.onboundary = (event) => {
-      if (token !== playbackToken) return;
+      if (!isCurrent()) return;
+      markActive();
       if (event.name && event.name !== "word") return;
       highlightAt(chunk.startOffset + event.charIndex);
     };
 
     utterance.onstart = () => {
-      if (token !== playbackToken) return;
+      if (!isCurrent()) return;
+      markActive();
       setStatus(`Reading… (${index + 1}/${chunks.length})`);
     };
 
+    // "interrupted"/"canceled" that we didn't cause (ours bump the token
+    // first) means the engine dropped the chunk; the watchdog moves on.
     utterance.onerror = (e) => {
-      if (token !== playbackToken) return;
+      if (!isCurrent()) return;
       if (e.error === "interrupted" || e.error === "canceled") return;
       setStatus(`Speech error: ${e.error}`);
       resetPlaybackUI();
     };
 
-    utterance.onend = () => {
-      speakChunkAt(index + 1, token);
-    };
+    utterance.onend = () => state.finish();
 
+    current = state;
     synth.speak(utterance);
   }
 
@@ -307,8 +372,8 @@
       return;
     }
 
-    synth.cancel();
-    const token = ++playbackToken;
+    stopSpeech();
+    const token = playbackToken;
 
     if (fromOffset > 0) {
       spanPointer = spans.findIndex((s) => s.start >= fromOffset);
@@ -317,7 +382,7 @@
       buildWordSpans(fullText);
     }
 
-    chunks = chunkText(fullText.slice(fromOffset)).map((c) => ({
+    chunks = chunkText(fullText.slice(fromOffset), chunkLengthForRate()).map((c) => ({
       text: c.text,
       startOffset: c.startOffset + fromOffset,
     }));
@@ -328,7 +393,7 @@
     stopBtn.disabled = false;
     textDisplay.setAttribute("contenteditable", "false");
     setStatus("Reading…");
-    startKeepAlive();
+    startWatchdog();
 
     speakChunkAt(0, token);
   }
@@ -348,9 +413,7 @@
     if (!isPlaying) return;
     // Remember the word currently being read so Play can resume from here.
     pauseOffset = spans[spanPointer] ? spans[spanPointer].start : 0;
-    playbackToken++; // invalidate any in-flight utterance callbacks
-    stopKeepAlive();
-    synth.cancel();
+    stopSpeech();
     isPlaying = false;
     isPaused = true;
     playBtn.disabled = false;
@@ -360,7 +423,6 @@
   });
 
   stopBtn.addEventListener("click", () => {
-    synth.cancel();
     clearHighlight();
     setStatus("Stopped.");
     resetPlaybackUI();
@@ -580,10 +642,7 @@
     try {
       const article = await extractArticle(url);
       if (request !== articleRequest) return;
-      if (isPlaying || isPaused) {
-        synth.cancel();
-        resetPlaybackUI();
-      }
+      if (isPlaying || isPaused) resetPlaybackUI();
       textDisplay.innerText = articleToText(article);
       textDisplay.scrollTop = 0;
       updateWordCount();
@@ -634,7 +693,6 @@
     articleRequest++;
     setFetching(false);
     urlInput.value = "";
-    synth.cancel();
     resetPlaybackUI();
     textDisplay.innerText = "";
     updateWordCount();
