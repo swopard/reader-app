@@ -15,6 +15,10 @@
   ];
   const TRACK_TITLE = "Walking with the Five Elements";
   const STORAGE_KEY = "voice-reader:walk-position";
+  // Voice Reader keeps the text it shows under this key (see app.js), so
+  // putting the script there opens it in the reader.
+  const READER_TEXT_KEY = "voice-reader:text";
+  const TEXT_URL = "walking-with-the-five-elements.txt";
   const SAVE_EVERY_S = 5;
   // "Previous" this soon after a section starts goes back to the one before,
   // the way a music player treats its back button.
@@ -25,6 +29,7 @@
   const prevBtn = document.getElementById("prevBtn");
   const nextBtn = document.getElementById("nextBtn");
   const resumeBtn = document.getElementById("resumeBtn");
+  const readerBtn = document.getElementById("readerBtn");
   const nowEl = document.getElementById("now");
   const statusEl = document.getElementById("status");
   const listItems = Array.from(document.querySelectorAll("#sections li"));
@@ -204,6 +209,26 @@
 
   document.querySelectorAll("[data-section]").forEach((el) => {
     el.addEventListener("click", () => goToSection(Number(el.dataset.section)));
+  });
+
+  readerBtn.addEventListener("click", async () => {
+    try {
+      const response = await fetch(TEXT_URL);
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const text = await response.text();
+      const existing = (localStorage.getItem(READER_TEXT_KEY) || "").trim();
+      if (
+        existing &&
+        existing !== text.trim() &&
+        !window.confirm("Replace the text that's open in Voice Reader with the walk?")
+      ) {
+        return;
+      }
+      localStorage.setItem(READER_TEXT_KEY, text);
+      window.location.href = "index.html";
+    } catch (e) {
+      statusEl.textContent = "Couldn't open the text in Voice Reader. Try the download link instead.";
+    }
   });
 
   // ---------- Init ----------

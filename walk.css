@@ -41,6 +41,24 @@
   margin-bottom: 16px;
 }
 
+.text-version p:not(.panel-title) {
+  margin: 0 0 16px;
+  font-family: var(--font-serif);
+  font-size: 1.02rem;
+  line-height: 1.6;
+}
+
+.text-version .transport {
+  margin-bottom: 0;
+}
+
+.text-version .transport a {
+  flex: 1;
+  justify-content: center;
+  padding: 13px 14px;
+  text-decoration: none;
+}
+
 .now {
   margin: 0 0 4px;
   font-family: var(--font-serif);

@@ -66,6 +66,10 @@ page's scripts, which the reader needs to move from chunk to chunk.
   stopped.
 - On an iPhone, open it in Safari itself: a web app added to the home screen
   goes quiet once it is in the background.
+- `walking-with-the-five-elements.txt` is the same script as plain text for
+  Voice Reader, with the seed syllables spelled the way browser voices say
+  them best. The walk page opens it in the reader in one tap (it writes the
+  reader's saved text, asking first if other text is open) or downloads it.
 
 ## Notes
 
