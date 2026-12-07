@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Walking with the Five Elements · Voice Reader</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="style.css" />
+<link rel="stylesheet" href="walk.css" />
+</head>
+<body>
+  <div class="grain" aria-hidden="true"></div>
+
+  <div class="app">
+    <div class="gradient-bar" aria-hidden="true"></div>
+
+    <header>
+      <p class="kicker"><a class="back-link" href="index.html">Voice Reader</a> &middot; Guided practice</p>
+      <h1>Walking with the Five Elements</h1>
+      <p class="spec">Earth &middot; Water &middot; Fire &middot; Air &middot; Space &middot; 26&nbsp;min</p>
+    </header>
+
+    <main>
+      <section class="controls player">
+        <audio id="audio" controls preload="metadata" src="audio/walking-with-the-five-elements.mp3"></audio>
+        <button id="resumeBtn" type="button" class="primary resume" hidden></button>
+        <div class="transport">
+          <button id="prevBtn" type="button">&#9664;&#9664; Section</button>
+          <button id="nextBtn" type="button">Section &#9654;&#9654;</button>
+        </div>
+        <p class="now" id="now">1. Arriving</p>
+        <div class="status" id="status">Press play, put the phone away, and walk.</div>
+      </section>
+
+      <section class="controls text-version">
+        <p class="panel-title">Text version</p>
+        <p>Prefer one of Voice Reader's own voices? Open the script there in one tap, or download it as a text file.</p>
+        <div class="transport">
+          <button id="readerBtn" type="button">Open in Voice Reader</button>
+          <a class="file-btn" href="walking-with-the-five-elements.txt" download>Download .txt</a>
+        </div>
+      </section>
+
+      <section class="controls tips">
+        <p class="panel-title">Before you start</p>
+        <ul>
+          <li>Open this page in Safari or Chrome itself. On an iPhone, a web app added to the home screen goes quiet once it is in the background.</li>
+          <li>Lock the phone and keep walking: the lock-screen skip buttons move between sections.</li>
+          <li>Keep your eyes open, and stop listening to cross a road.</li>
+        </ul>
+      </section>
+
+      <section class="controls">
+        <p class="panel-title">Sections</p>
+        <ol class="sections" id="sections">
+          <li><button type="button" data-section="0"><span>1. Arriving</span><span class="time">0:00</span></button></li>
+          <li><button type="button" data-section="1"><span>2. Nine breaths of release</span><span class="time">1:29</span></button></li>
+          <li><button type="button" data-section="2"><span>3. Earth</span><span class="time">3:57</span></button></li>
+          <li><button type="button" data-section="3"><span>4. Water</span><span class="time">7:06</span></button></li>
+          <li><button type="button" data-section="4"><span>5. Fire</span><span class="time">10:23</span></button></li>
+          <li><button type="button" data-section="5"><span>6. Air</span><span class="time">14:43</span></button></li>
+          <li><button type="button" data-section="6"><span>7. Space</span><span class="time">17:57</span></button></li>
+          <li><button type="button" data-section="7"><span>8. All five together</span><span class="time">22:21</span></button></li>
+          <li><button type="button" data-section="8"><span>9. Closing</span><span class="time">24:00</span></button></li>
+        </ol>
+      </section>
+
+      <section class="script" aria-label="Script">
+        <article class="walk-section" id="section-1">
+          <h2><button type="button" data-section="0"><span>1. Arriving</span><span>0:00</span></button></h2>
+          <p>Welcome. This is a walking practice with the five elements: earth, water, fire, air and space. It follows the Bön teachings that Tenzin Wangyal Rinpoche gives in <em>Healing with Form, Energy, and Light</em>.</p>
+          <p>Keep your eyes open as you walk. Let your pace be easy, a little slower than usual. Your safety comes first. If you need to cross a road or talk to someone, simply stop listening. The practice will wait for you.</p>
+          <p><span class="mark">pause</span></p>
+          <p>Let your arms hang loosely. Let your shoulders drop. Feel your feet meet the ground, one step, and then the next.</p>
+          <p><span class="mark">pause</span></p>
+          <p>Now notice how you are, without changing anything. Heavy or light? Restless or calm? Warm or cold? There is no right answer. Just notice.</p>
+          <p><span class="mark">walk &middot; 10 s</span></p>
+          <p>Each element brings its own gift. Earth gives stability. Water gives comfort. Fire gives warmth and energy. Air gives freedom. Space gives room for everything. All five are already in you. On this walk you will find each one around you, take it in, and remember it.</p>
+          <p><span class="mark">pause</span></p>
+        </article>
+        <article class="walk-section" id="section-2">
+          <h2><button type="button" data-section="1"><span>2. Nine breaths of release</span><span>1:29</span></button></h2>
+          <p>We begin by letting go, with nine slow breaths in three sets of three. Breathe through your nose if you can, and force nothing. Each breath in is fresh and clean, like clear green light. Each breath out is long and easy.</p>
+          <p>The first three breaths release the past. Breathe in fresh air. Breathe out slowly, and let old tension, old illness and old hurts leave you, like pale blue smoke dissolving in the air. <span class="mark">walk &middot; 6 s</span> Again, in. And out, letting go of the past. <span class="mark">walk &middot; 6 s</span> One more time. <span class="mark">walk &middot; 6 s</span></p>
+          <p>The next three breaths release the future. Breathe in fresh air. Breathe out slowly, and let worry about what may come leave you, like pale pink smoke. <span class="mark">walk &middot; 6 s</span> Again, in. And out, letting go of the future. <span class="mark">walk &middot; 6 s</span> One more time. <span class="mark">walk &middot; 6 s</span></p>
+          <p>The last three breaths release the present. Breathe in fresh air. Breathe out slowly, and let whatever blocks you today, heaviness, dullness, tiredness, rise and leave through the top of your head like dark smoke. <span class="mark">walk &middot; 6 s</span> Again, in. And out, letting go. <span class="mark">walk &middot; 6 s</span> One more time. <span class="mark">walk &middot; 6 s</span></p>
+          <p>Now let your breath be natural. Feel how you are after letting go.</p>
+          <p><span class="mark">walk &middot; 15 s</span></p>
+        </article>
+        <article class="walk-section" id="section-3">
+          <h2><button type="button" data-section="2"><span>3. Earth</span><span>3:57</span></button></h2>
+          <p>The first element is earth.</p>
+          <p>Feel the ground under your feet. It is solid, and it holds you up without effort, step after step. Feel the weight of your body and the pull of gravity. Notice the earth around you: stones, soil, trees, hills, buildings. Everything here rests on the ground.</p>
+          <p><span class="mark">pause</span></p>
+          <p>Now take its stability in. Let it come up through the soles of your feet. Feel it in your legs, in your flesh and your bones. Let it rise into the center of your body, into your heart, into your awareness. Your body is earthy. This stability is already yours.</p>
+          <p><span class="mark">walk &middot; 15 s</span></p>
+          <p>Remember a time when you felt truly solid: steady, secure, confident. Where were you? Let that feeling come back now, into your legs and your belly.</p>
+          <p><span class="mark">walk &middot; 15 s</span></p>
+          <p>The next time you feel scattered or insecure, knocked off balance at work, in a relationship, or meeting someone new, come back to this. Feel your feet. Find the ground.</p>
+          <p><span class="mark">pause</span></p>
+          <p>Earth's wisdom is equanimity. The ground holds everything equally, the flowers and the litter, without choosing. And in this teaching, earth turns ignorance into wisdom.</p>
+          <p><span class="mark">pause</span></p>
+          <p>Rooted feet, lifted head. Earth feeds the energy that rises through your throat into your head and wakes your senses. Lengthen the back of your neck. Let your senses open: the colors around you, the sounds, the smells, the air on your skin. The book links this rising energy to clearer senses and memory.</p>
+          <p><span class="mark">walk &middot; 10 s</span></p>
+          <p>Silently, or under your breath, say the syllable of earth: <strong>KHAM</strong>. Imagine warm, golden-yellow light filling your body. <strong>KHAM</strong>. <span class="mark">pause</span> <strong>KHAM</strong>.</p>
+          <p><span class="mark">walk &middot; 30 s</span></p>
+        </article>
+        <article class="walk-section" id="section-4">
+          <h2><button type="button" data-section="3"><span>4. Water</span><span>7:06</span></button></h2>
+          <p>The second element is water.</p>
+          <p>If there is water near you, a river, a pond, a fountain, rain, let your attention rest on it. If not, imagine the ocean: cool, powerful, and calm in its depths, even when the surface moves. Water moves around obstacles. It takes in whatever falls into it. It settles into any shape that holds it.</p>
+          <p><span class="mark">pause</span></p>
+          <p>Now feel the water in you: your blood moving, the moisture of your mouth and eyes. Take its comfort in. Let it soak into your skin, your muscles, your bones. Feel the ease of simply being.</p>
+          <p><span class="mark">walk &middot; 15 s</span></p>
+          <p>Remember a time you felt completely at ease: relaxed, comfortable in yourself, at peace. Let that comfort come back now and flow through your whole body.</p>
+          <p><span class="mark">walk &middot; 15 s</span></p>
+          <p>Bring to mind someone who unsettles you, or a meeting that makes you tense. Picture it briefly. This time, stay comfortable inside, like deep water. Let things unfold while you remain at peace.</p>
+          <p><span class="mark">walk &middot; 10 s</span></p>
+          <p>The next time you feel agitated, annoyed, overly critical or worried, connect to water.</p>
+          <p><span class="mark">pause</span></p>
+          <p>Water's wisdom is the mirror. A still lake reflects everything clearly and holds on to nothing. And water turns jealousy into openness: there is room for others to have what they have.</p>
+          <p><span class="mark">pause</span></p>
+          <p>Water also cleanses, and its energy moves downward. Feel it moving down through your belly and legs into the ground. With each step, let anything you no longer need drain away, like water soaking into soil.</p>
+          <p><span class="mark">walk &middot; 10 s</span></p>
+          <p>Silently, say the syllable of water: <strong>MAM</strong>. Imagine clear blue light, cool and calm. <strong>MAM</strong>. <span class="mark">pause</span> <strong>MAM</strong>.</p>
+          <p><span class="mark">walk &middot; 30 s</span></p>
+        </article>
+        <article class="walk-section" id="section-5">
+          <h2><button type="button" data-section="4"><span>5. Fire</span><span>10:23</span></button></h2>
+          <p>The third element is fire, the element of energy.</p>
+          <p>If the sun is out, feel it on your face and hands. If not, imagine sitting by a fire, or remember the warmth of a summer day. Feel the warmth on your skin.</p>
+          <p><span class="mark">pause</span></p>
+          <p>Now take the warmth in. Bring it through your skin into your body. Feel the heat of your blood, of your muscles as they work, of digestion in your belly. Let it gather in the center of your body, a little below the navel. Let it fill your heart. Feel emotional warmth too, and a quiet joy.</p>
+          <p><span class="mark">walk &middot; 15 s</span></p>
+          <p>Remember a time you felt fully alive: inspired, strong-willed, full of energy. What were you doing? Let that fire come back now.</p>
+          <p><span class="mark">walk &middot; 10 s</span></p>
+          <p>Now, for about a minute, walk a little faster. Let your arms swing. Let your breath deepen on its own. Feel the energy building.</p>
+          <p><span class="mark">brisk walk &middot; 45 s</span></p>
+          <p>Soften the pace again. Breathe with the fire for three breaths. Breathe in, welcoming warmth and energy. Take a small extra sip of air on top. Pause for just a moment, without strain. Then breathe out slowly, and feel the warmth stay in your belly. <span class="mark">walk &middot; 6 s</span> Again: in, a small sip more, a moment's pause, and a long, easy breath out. <span class="mark">walk &middot; 6 s</span> Once more. <span class="mark">walk &middot; 6 s</span> Then let your breath be natural.</p>
+          <p><span class="mark">pause</span></p>
+          <p>If any part of your body is sore or unwell, send warmth there now. Imagine the fire strengthening the healing.</p>
+          <p><span class="mark">walk &middot; 10 s</span></p>
+          <p>The next time you feel dull, flat, weary or uninspired, connect with fire. And if a habit keeps pulling at you, let it burn in this warmth.</p>
+          <p><span class="mark">pause</span></p>
+          <p>Fire's wisdom is discernment: its light shows each thing clearly, as it is. And fire turns greed into generosity. Warmth is meant to be shared.</p>
+          <p><span class="mark">pause</span></p>
+          <p>Silently, say the syllable of fire: <strong>RAM</strong>. Imagine bright red light, warm and alive. <strong>RAM</strong>. <span class="mark">pause</span> <strong>RAM</strong>.</p>
+          <p><span class="mark">walk &middot; 30 s</span></p>
+        </article>
+        <article class="walk-section" id="section-6">
+          <h2><button type="button" data-section="5"><span>6. Air</span><span>14:43</span></button></h2>
+          <p>The fourth element is air.</p>
+          <p>Feel the air moving: a breeze on your face, the air flowing past as you walk, leaves or clouds in motion. Feel your own breath coming and going by itself.</p>
+          <p><span class="mark">pause</span></p>
+          <p>Take the air in. Feel its freshness and its freedom. Feel life moving in your body and in your thoughts. Let it move through you, everywhere.</p>
+          <p><span class="mark">walk &middot; 15 s</span></p>
+          <p>Remember a time you felt light and free: flexible, playful, open to whatever came. Let that lightness come back now.</p>
+          <p><span class="mark">walk &middot; 10 s</span></p>
+          <p>Air lifts the mood. If you feel low, or stuck in an argument, or caught in a narrow way of seeing things, let the air lift you above it. When a breeze comes, let it carry away discomfort, fear and heavy thoughts.</p>
+          <p><span class="mark">walk &middot; 15 s</span></p>
+          <p>Air is the energy that reaches every part of the body. Feel it now: sensation in your feet, your legs, your hands, your face, all at once. Your whole body is walking. The book says air feeds the life-force. Feel your vitality growing.</p>
+          <p><span class="mark">walk &middot; 10 s</span></p>
+          <p>This same energy spreads good feeling. If you feel good, let it show in your face. Let it reach the people you pass: a softer look, a small smile.</p>
+          <p><span class="mark">walk &middot; 15 s</span></p>
+          <p>Air's wisdom is effortless action: the wind moves everything without struggle. And air turns pride into peacefulness.</p>
+          <p><span class="mark">pause</span></p>
+          <p>Silently, say the syllable of air: <strong>YAM</strong>. Imagine fresh green light, moving freely. <strong>YAM</strong>. <span class="mark">pause</span> <strong>YAM</strong>.</p>
+          <p><span class="mark">walk &middot; 30 s</span></p>
+        </article>
+        <article class="walk-section" id="section-7">
+          <h2><button type="button" data-section="6"><span>7. Space</span><span>17:57</span></button></h2>
+          <p>The fifth element is space.</p>
+          <p>When it is safe, lift your gaze to the sky. Above the trees or between the buildings, there is open space. Notice how vast it is. Clouds pass through it, birds pass through it, and it stays open.</p>
+          <p><span class="mark">pause</span></p>
+          <p>Breathe in the open sky. As you breathe out, let yourself dissolve into it a little. <span class="mark">walk &middot; 6 s</span> Breathe in the space. Breathe out, and open. <span class="mark">walk &middot; 6 s</span></p>
+          <p>Feel the space inside you too: in your chest, in your belly, in your mind. Let tight knots of anger and fear, of wanting and worry, loosen and dissolve, like clouds thinning into blue.</p>
+          <p><span class="mark">walk &middot; 15 s</span></p>
+          <p>Remember a time you felt spacious: relaxed, clear, with room for everything. Let that spaciousness come back now.</p>
+          <p><span class="mark">walk &middot; 10 s</span></p>
+          <p>With space, there is room for whatever happens. If someone is late, there is room. If you carry heavy responsibilities, there is room for them too. You don't have to accept everything. But you can choose from awareness instead of reacting.</p>
+          <p><span class="mark">pause</span></p>
+          <p>Space turns anger into love. And its wisdom is emptiness: open, clear, holding everything, never full.</p>
+          <p><span class="mark">pause</span></p>
+          <p>Now bring your attention to your heart. The tradition places the life-force here, the vitality behind your will and your joy. It pictures a clear, wish-fulfilling jewel in the heart: what you hold there shapes your life. Hold something good there now. Breathe light into your heart and feel your vitality.</p>
+          <p><span class="mark">walk &middot; 10 s</span></p>
+          <p>Bring to mind someone you love, a person or an animal. Feel the warmth of that bond in your chest. The book says that people who share their lives with someone they love, even a pet, live longer and heal faster.</p>
+          <p><span class="mark">walk &middot; 15 s</span></p>
+          <p>Silently, say the syllable of space: <strong>A</strong>. Imagine clear white light, open as the sky. <strong>A</strong>. <span class="mark">pause</span> <strong>A</strong>.</p>
+          <p><span class="mark">walk &middot; 15 s</span></p>
+          <p>Now, for a little while, do nothing at all. Keep walking. Notice that you are aware: of sounds, of sights, of your body moving. Then notice the awareness itself. Open, like the sky. Clear. Awake. Just rest in that.</p>
+          <p><span class="mark">walk &middot; 45 s</span></p>
+        </article>
+        <article class="walk-section" id="section-8">
+          <h2><button type="button" data-section="7"><span>8. All five together</span><span>22:21</span></button></h2>
+          <p>Now let all five elements be present at once. Earth's stability under your feet. Water's comfort in your body. Fire's warmth in your belly. Air's freedom in your breath. Space's openness all around you.</p>
+          <p><span class="mark">pause</span></p>
+          <p>Say the syllables of all five together, slowly, silently or under your breath: <strong>A YAM RAM MAM KHAM BRUM DU</strong>. <span class="mark">walk &middot; 6 s</span> Once more: <strong>A YAM RAM MAM KHAM BRUM DU</strong>. <span class="mark">walk &middot; 6 s</span> And again: <strong>A YAM RAM MAM KHAM BRUM DU</strong>.</p>
+          <p><span class="mark">walk &middot; 20 s</span></p>
+          <p>Notice how you are now, and compare it with how you were at the start. Is something steadier, calmer, warmer, lighter, or more open?</p>
+          <p><span class="mark">walk &middot; 15 s</span></p>
+        </article>
+        <article class="walk-section" id="section-9">
+          <h2><button type="button" data-section="8"><span>9. Closing</span><span>24:00</span></button></h2>
+          <p>Before we end, call back anything you have lost along the way: trust, joy, warmth, the ability to love and to connect. The teaching calls this your basic goodness. It can be weakened, and it can be restored. Breathe it back in now.</p>
+          <p><span class="mark">walk &middot; 15 s</span></p>
+          <p>The book says that feeling well is itself a protection. When your energy flows well, you see more possibilities and have more strength to meet obstacles.</p>
+          <p><span class="mark">pause</span></p>
+          <p>If you like, say the long-life mantra silently with me. It is sung at the end of practice to protect what you have gained: for health, long life and prosperity.</p>
+          <p><strong>So droom a car mu la ting nam o due mu yea tsay nee dza.</strong></p>
+          <p><span class="mark">walk &middot; 6 s</span></p>
+          <p>Now bring to mind someone you have a difficult tie with, someone you cannot quite let go of. Without changing anything, wish them well: may you be at ease.</p>
+          <p><span class="mark">walk &middot; 10 s</span></p>
+          <p>Then think of anyone who is struggling today, people or animals, near or far. Wish them what they need to be happy and healthy.</p>
+          <p><span class="mark">walk &middot; 10 s</span></p>
+          <p>Finally, dedicate this walk. May whatever good it brought help you to help others. May all beings be free from suffering and find their way.</p>
+          <p><span class="mark">pause</span></p>
+          <p>Tonight, as you fall asleep, remember the open sky.</p>
+          <p><span class="mark">pause</span></p>
+          <p>Keep walking in silence for as long as you like.</p>
+        </article>
+      </section>
+    </main>
+
+    <footer>
+      <p class="spec">Voice by ElevenLabs &middot; adapted from Tenzin Wangyal Rinpoche, Healing with Form, Energy, and Light</p>
+    </footer>
+  </div>
+
+  <script src="walk.js"></script>
+</body>
+</html>

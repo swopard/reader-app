@@ -48,6 +48,29 @@ This means the **link** you fetch is sent to those services; text you paste
 directly never leaves your browser. Paywalled pages, and sites that block
 automated access, can't be fetched — copy and paste their text instead.
 
+## Guided walk
+
+`walk.html` is a separate page for a recorded practice, "Walking with the Five
+Elements" (about 26 minutes), linked from the reader's header. It plays one
+audio file with an ordinary audio element rather than the speech engine,
+because a browser keeps playing audio with the phone locked but pauses a
+page's scripts, which the reader needs to move from chunk to chunk.
+
+- The audio lives at `audio/walking-with-the-five-elements.mp3`. It was voiced
+  with ElevenLabs, nine sections joined into one track with the walking
+  pauses kept in, and carries chapter marks.
+- The section start times in `walk.js` were measured from that file; if the
+  audio is replaced, update them too.
+- The page shows the script to read along, highlights the current section,
+  jumps between sections (also from the lock screen) and remembers where you
+  stopped.
+- On an iPhone, open it in Safari itself: a web app added to the home screen
+  goes quiet once it is in the background.
+- `walking-with-the-five-elements.txt` is the same script as plain text for
+  Voice Reader, with the seed syllables spelled the way browser voices say
+  them best. The walk page opens it in the reader in one tap (it writes the
+  reader's saved text, asking first if other text is open) or downloads it.
+
 ## Notes
 
 - Available voices depend on your OS/browser. The voice list populates once
